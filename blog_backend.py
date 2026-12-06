@@ -1612,20 +1612,43 @@ g.add_conditional_edges("critic_gate", after_gate, ["rewriter", "reducer"])
 g.add_edge("rewriter", "critic_dispatch")
 g.add_edge("reducer", END)
 
+# def _make_checkpointer():
+#     try:
+#         from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+
+#         serde = JsonPlusSerializer(
+#             allowed_msgpack_modules=[
+#                 (__name__, "Plan"),
+#                 (__name__, "Task"),
+#                 (__name__, "EvidenceItem"),
+#             ]
+#         )
+#         return MemorySaver(serde=serde)
+#     except Exception:
+#         return MemorySaver()
+
+
+# app = g.compile(checkpointer=_make_checkpointer())
+
 def _make_checkpointer():
-    try:
-        from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
-
-        serde = JsonPlusSerializer(
-            allowed_msgpack_modules=[
-                (__name__, "Plan"),
-                (__name__, "Task"),
-                (__name__, "EvidenceItem"),
-            ]
-        )
+    from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+    serde = JsonPlusSerializer(
+        allowed_msgpack_modules=[(__name__, "Plan"), (__name__, "Task"), (__name__, "EvidenceItem")]
+    )
+    url = os.getenv("DATABASE_URL")
+    if not url:                       # local dev without a DB
         return MemorySaver(serde=serde)
-    except Exception:
-        return MemorySaver()
 
+    from psycopg_pool import ConnectionPool
+    from psycopg.rows import dict_row
+    from langgraph.checkpoint.postgres import PostgresSaver
+
+    pool = ConnectionPool(
+        url, max_size=10, open=True,
+        kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+    )
+    saver = PostgresSaver(pool, serde=serde)
+    saver.setup()                     # creates checkpoint tables once
+    return saver
 
 app = g.compile(checkpointer=_make_checkpointer())

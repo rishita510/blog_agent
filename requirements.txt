@@ -8,4 +8,6 @@ langchain-openai
 langchain-community
 openai
 tavily-python
-huggingface_hub pillow
+supabase
+langgraph-checkpoint-postgres
+psycopg[binary,pool]

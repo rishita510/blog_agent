@@ -1,1 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets (never commit these)
 .env
+.streamlit/secrets.toml
+
+# Notebook noise
+.ipynb_checkpoints/

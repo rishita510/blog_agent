@@ -1,0 +1,6 @@
+.env
+.git
+__pycache__
+*.ipynb
+.streamlit/secrets.toml
+eval_results.csv
