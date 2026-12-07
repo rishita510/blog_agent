@@ -1,3 +1,5 @@
+![CI/CD](https://github.com/rishita510/blog_agent/actions/workflows/deploy.yml/badge.svg)
+
 # AI Blog Writing Agent
 
 A research-driven blog generation agent built with LangGraph, LangChain, OpenAI, Tavily and Streamlit. It decides whether a topic needs web research, plans the post, lets you review the outline, writes sections in parallel, fact-checks each section against the collected sources, rewrites the ones that fail, and assembles a Markdown document. The repo also includes an evaluation script that measures how well the fact-check loop works.
