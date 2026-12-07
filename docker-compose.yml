@@ -1,9 +1,17 @@
 services:
   app:
     build: .
+    image: ghcr.io/rishita510/blog-agent:latest
     env_file: .env
     volumes:
       - ./.streamlit/secrets.toml:/app/.streamlit/secrets.toml:ro
     ports:
       - "8501:8501"
+    restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://app:8501
+    depends_on:
+      - app
     restart: unless-stopped
